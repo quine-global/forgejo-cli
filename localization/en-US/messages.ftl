@@ -53,6 +53,14 @@ msg-auth-add_token-already_exists = key for {$host} already exists
 help-cmd-auth-list = List all instances you're currently logged into
 msg-auth-list-none = No logins.
 
+help-cmd-auth-token = Print the token for an instance
+help-cmd-auth-token-long =
+    Print the token fj uses for an instance, refreshing it first if it's an
+    expired OAuth token, so scripts can use the same login as fj.
+
+    Treat the output as a secret.
+msg-auth-token-not_logged_in = not logged in to {$host}
+
 help-cmd-actions-tasks = List the tasks on a repo
 help-arg-actions-tasks-page = The page to show. One page always includes up to 20 tasks
 

@@ -23,6 +23,8 @@ pub enum AuthCommand {
     UseSsh { use_ssh: Option<bool> },
     #[clap(about = h!("cmd-auth-list"))]
     List,
+    #[clap(about = h!("cmd-auth-token"), long_about = lh!("cmd-auth-token"))]
+    Token,
 }
 
 impl AuthCommand {
@@ -98,6 +100,20 @@ impl AuthCommand {
                         ftl_println!("msg-auth-use_ssh-already_disabled", host);
                     }
                 }
+            }
+            AuthCommand::Token => {
+                let repo_info = crate::repo::RepoInfo::get_current(host_name, None, None, keys)?;
+                let host_url = repo_info.host_url().clone();
+                let host = crate::host_name(&host_url).to_owned();
+                let login = keys
+                    .get_login(&host_url)
+                    .ok_or_else(|| ftl_eyre!("msg-auth-token-not_logged_in", host))?;
+                let was_refreshed = login.refresh(&host_url).await?;
+                let token = login.token().to_owned();
+                if was_refreshed {
+                    keys.save().await?;
+                }
+                println!("{token}");
             }
             AuthCommand::List => {
                 if keys.hosts.is_empty() {

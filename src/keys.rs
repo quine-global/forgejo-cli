@@ -138,7 +138,14 @@ pub enum LoginInfo {
 }
 
 impl LoginInfo {
-    async fn refresh(&mut self, url: &Url) -> eyre::Result<bool> {
+    /// The token this login sends to the API.
+    pub fn token(&self) -> &str {
+        match self {
+            LoginInfo::Application { token } | LoginInfo::OAuth { token, .. } => token,
+        }
+    }
+
+    pub async fn refresh(&mut self, url: &Url) -> eyre::Result<bool> {
         if let LoginInfo::OAuth {
             token,
             refresh_token,
